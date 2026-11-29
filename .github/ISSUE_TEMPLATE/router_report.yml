@@ -1,0 +1,25 @@
+name: Router report
+description: Tell us whether Anoa works with your router model
+body:
+  - type: markdown
+    attributes:
+      value: Reports for models other than the WNR-5400XE6P are especially useful. Please don't paste real MAC addresses, IPs, device names or passwords.
+  - type: input
+    id: router
+    attributes:
+      label: Router model and firmware
+      placeholder: "e.g. WXR-xxxx, firmware 1.xx"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Does it work?
+      options: [Everything works, Partly works, Doesn't work]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What works, what doesn't, mesh setup (single unit, pair, more), and any errors from `docker logs anoa`.

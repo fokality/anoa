@@ -1,0 +1,177 @@
+[
+  {
+    "path": "/advanced.html",
+    "status": 200,
+    "contentType": "text/html",
+    "file": "advanced.html",
+    "bytes": 535
+  },
+  {
+    "path": "/cgi/cgi_dhcps_lease.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_dhcps_lease.js",
+    "bytes": 30668
+  },
+  {
+    "path": "/cgi/cgi_easymesh_show_device.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_easymesh_show_device.js",
+    "bytes": 5301
+  },
+  {
+    "path": "/cgi/cgi_eco.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_eco.js",
+    "bytes": 978
+  },
+  {
+    "path": "/cgi/cgi_guest_port.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_guest_port.js",
+    "bytes": 4577
+  },
+  {
+    "path": "/cgi/cgi_info.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_info.js",
+    "bytes": 24521
+  },
+  {
+    "path": "/cgi/cgi_l2tpd_user.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_l2tpd_user.js",
+    "bytes": 3
+  },
+  {
+    "path": "/cgi/cgi_l2tpd.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_l2tpd.js",
+    "bytes": 3
+  },
+  {
+    "path": "/cgi/cgi_lan_bridge.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_lan_bridge.js",
+    "bytes": 485
+  },
+  {
+    "path": "/cgi/cgi_lan.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_lan.js",
+    "bytes": 1462
+  },
+  {
+    "path": "/cgi/cgi_log_disp.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_log_disp.js",
+    "bytes": 32236
+  },
+  {
+    "path": "/cgi/cgi_log.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_log.js",
+    "bytes": 1774
+  },
+  {
+    "path": "/cgi/cgi_login.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_login.js",
+    "bytes": 78
+  },
+  {
+    "path": "/cgi/cgi_packet.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_packet.js",
+    "bytes": 489
+  },
+  {
+    "path": "/cgi/cgi_pppoe.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_pppoe.js",
+    "bytes": 5616
+  },
+  {
+    "path": "/cgi/cgi_rsa.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_rsa.js",
+    "bytes": 776
+  },
+  {
+    "path": "/cgi/cgi_v6mig.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_v6mig.js",
+    "bytes": 19
+  },
+  {
+    "path": "/cgi/cgi_wan.js",
+    "status": 200,
+    "contentType": "application/x-javascript",
+    "file": "cgi/cgi_wan.js",
+    "bytes": 2101
+  },
+  {
+    "path": "/dhcps_lease.html",
+    "status": 200,
+    "contentType": "text/html",
+    "file": "dhcps_lease.html",
+    "bytes": 545
+  },
+  {
+    "path": "/easymesh_show_device.html",
+    "status": 200,
+    "contentType": "text/html",
+    "file": "easymesh_show_device.html",
+    "bytes": 566
+  },
+  {
+    "path": "/info.html",
+    "status": 200,
+    "contentType": "text/html",
+    "file": "info.html",
+    "bytes": 579
+  },
+  {
+    "path": "/log_disp.html",
+    "status": 200,
+    "contentType": "text/html",
+    "file": "log_disp.html",
+    "bytes": 526
+  },
+  {
+    "path": "/log_log.html",
+    "status": 200,
+    "contentType": "text/html",
+    "file": "log_log.html",
+    "bytes": 519
+  },
+  {
+    "path": "/login.html",
+    "status": 200,
+    "contentType": "text/html",
+    "file": "login.html",
+    "bytes": 527
+  },
+  {
+    "path": "/packet.html",
+    "status": 200,
+    "contentType": "text/html",
+    "file": "packet.html",
+    "bytes": 553
+  }
+]

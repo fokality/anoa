@@ -1,0 +1,11 @@
+name: Idea or feature request
+description: Suggest something Anoa could do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Anoa to do?
+      description: Describe the problem you want solved, not only the solution.
+    validations:
+      required: true

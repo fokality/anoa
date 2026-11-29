@@ -1,0 +1,47 @@
+# Anoa as a rootless Podman Quadlet.
+#
+# Install (as the user that runs your containers, with linger enabled):
+#   mkdir -p ~/anoa-data ~/.config/anoa
+#   cp .env.example ~/.config/anoa/anoa.env && chmod 600 ~/.config/anoa/anoa.env   # then fill it in
+#   cp deploy/podman/anoa.container ~/.config/containers/systemd/
+#   systemctl --user daemon-reload && systemctl --user start anoa
+#
+# Update:  podman pull ghcr.io/fokality/anoa:latest && systemctl --user restart anoa
+#
+# Notes:
+# - The image runs as uid 1654. UserNS=keep-id:uid=1654,gid=1654 maps your own user onto it,
+#   so ~/anoa-data stays owned by you on the host.
+# - Keep ANOA_PORT unset (or 8080) in the env file: it is the port inside the container.
+#   Change the host side of PublishPort instead.
+# - Set ROUTER_TIMEZONE to the zone the router's clock uses. Inside the container the local zone
+#   is UTC, so without it router log times are read as UTC.
+# - The published image carries no healthcheck of its own, so it is defined here. HealthCmd must be
+#   in exec form: the image has no shell. Every 5 minutes keeps idle disk writes low.
+
+[Unit]
+Description=Anoa router dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=ghcr.io/fokality/anoa:latest
+ContainerName=anoa
+UserNS=keep-id:uid=1654,gid=1654
+PublishPort=8080:8080
+EnvironmentFile=%h/.config/anoa/anoa.env
+Environment=ANOA_DATA_DIR=/data
+Environment=ROUTER_TIMEZONE=Asia/Tokyo
+Environment=TZ=Asia/Tokyo
+Volume=%h/anoa-data:/data
+HealthCmd=["dotnet","Anoa.Server.dll","--healthcheck"]
+HealthInterval=5m
+HealthStartPeriod=30s
+HealthRetries=3
+# Uncomment to let `podman auto-update` (podman-auto-update.timer) pull new :latest images.
+#AutoUpdate=registry
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

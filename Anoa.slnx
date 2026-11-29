@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Anoa.Cli/Anoa.Cli.csproj" />
+    <Project Path="src/Anoa.Connectors.Abstractions/Anoa.Connectors.Abstractions.csproj" />
+    <Project Path="src/Anoa.Connectors.Buffalo/Anoa.Connectors.Buffalo.csproj" />
+    <Project Path="src/Anoa.Connectors.Demo/Anoa.Connectors.Demo.csproj" />
+    <Project Path="src/Anoa.Core/Anoa.Core.csproj" />
+    <Project Path="src/Anoa.Server/Anoa.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Anoa.Connectors.Buffalo.Tests/Anoa.Connectors.Buffalo.Tests.csproj" />
+    <Project Path="tests/Anoa.Core.Tests/Anoa.Core.Tests.csproj" />
+  </Folder>
+</Solution>

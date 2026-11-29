@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Anoa.Connectors.Buffalo\Anoa.Connectors.Buffalo.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>anoa-cli</AssemblyName>
+  </PropertyGroup>
+
+</Project>

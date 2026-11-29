@@ -1,0 +1,29 @@
+# Secrets
+.env
+!.env.example
+
+# Data
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Node
+node_modules/
+dist/
+/src/Anoa.Server/wwwroot/
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# Private router captures (never commit unscrubbed data)
+fixtures-raw/

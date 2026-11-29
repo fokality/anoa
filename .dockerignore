@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/node_modules/
+web/dist/
+src/Anoa.Server/wwwroot/
+data/
+.env
+*.db*
+.git/
+.github/
+research/
+docs/
+**/fixtures-raw/

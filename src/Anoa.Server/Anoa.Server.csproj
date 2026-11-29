@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Anoa.Core\Anoa.Core.csproj" />
+    <ProjectReference Include="..\Anoa.Connectors.Buffalo\Anoa.Connectors.Buffalo.csproj" />
+    <ProjectReference Include="..\Anoa.Connectors.Demo\Anoa.Connectors.Demo.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+  </PropertyGroup>
+
+</Project>

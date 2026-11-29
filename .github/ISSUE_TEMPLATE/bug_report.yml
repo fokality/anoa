@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in Anoa doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't paste real MAC addresses, IP addresses, device names, SSIDs or passwords. Replace them with placeholders.
+        For a security problem, use [private vulnerability reporting](https://github.com/fokality/anoa/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Anoa version
+      description: Shown on the Settings page, e.g. 1.7.0
+    validations:
+      required: true
+  - type: input
+    id: router
+    attributes:
+      label: Router model and firmware
+      placeholder: WNR-5400XE6P, firmware 1.30
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run Anoa?
+      options: [Docker / docker compose, Podman, From source, Other]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Output of `docker logs anoa` around the problem, with personal data removed.
+      render: text
