@@ -8,6 +8,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      republish:
+        description: Rebuild and push the image for the latest release tag, even if there is nothing new to release
+        type: boolean
+        default: false
 
 concurrency:
   group: release
@@ -21,7 +26,7 @@ jobs:
       issues: write
       pull-requests: write
     outputs:
-      new_version: ${{ steps.semantic.outputs.new_release_version }}
+      new_version: ${{ steps.semantic.outputs.new_release_version || steps.latest.outputs.version }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -37,6 +42,14 @@ jobs:
         uses: cycjimmy/semantic-release-action@v6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Manual run with "republish": nothing new to release, so publish the image for the latest tag.
+      - name: Latest release tag
+        id: latest
+        if: ${{ inputs.republish && steps.semantic.outputs.new_release_version == '' }}
+        run: |
+          tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*')
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
 
   publish-container:
     needs: release
