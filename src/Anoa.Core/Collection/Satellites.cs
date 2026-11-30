@@ -38,9 +38,12 @@ public enum UnitPollState
 public sealed record UnitStatus(string Key, string? Address, UnitPollState State, string Setting, DateTimeOffset? LastPollAt,
     DateTimeOffset? LastOkAt, string? LastError, DateTimeOffset? RetryAt);
 
-/// <summary>What one satellite returned in a poll. <see cref="OwnNodeId"/> is the satellite's id for itself in its own mesh view.</summary>
+/// <summary>
+/// What one satellite returned in a poll. <see cref="OwnNodeId"/> is the satellite's id for itself in its own mesh view,
+/// and <see cref="Mesh"/> is that view (its node ids differ from the main router's).
+/// </summary>
 public sealed record SatelliteData(string Key, string? OwnNodeId, IReadOnlyList<ClientSample>? Clients,
-    IReadOnlyList<InterfaceCounters>? Counters, IReadOnlyList<LogEntry>? Logs);
+    IReadOnlyList<InterfaceCounters>? Counters, IReadOnlyList<LogEntry>? Logs, IReadOnlyList<MeshNode>? Mesh = null);
 
 /// <summary>
 /// Polls the satellites of an EasyMesh network. They are found in the main router's mesh list and keyed by MAC.
@@ -145,12 +148,15 @@ public sealed class Satellites
             IReadOnlyList<InterfaceCounters>? counters = null;
             IReadOnlyList<LogEntry>? logs = null;
             string? own = null;
+            IReadOnlyList<MeshNode>? mesh = null;
             if (jobs.HasFlag(CollectorJobs.Clients) && caps.HasFlag(ConnectorCapabilities.Clients))
             {
                 clients = await s.GetClientsAsync(ct).ConfigureAwait(false);
                 if (caps.HasFlag(ConnectorCapabilities.MeshNodes))
-                    own = (await s.GetMeshNodesAsync(ct).ConfigureAwait(false))
-                        .FirstOrDefault(n => string.Equals(AnoaDatabase.UnitKey(n), e.Key, StringComparison.OrdinalIgnoreCase))?.Id;
+                {
+                    mesh = await s.GetMeshNodesAsync(ct).ConfigureAwait(false);
+                    own = mesh.FirstOrDefault(n => string.Equals(AnoaDatabase.UnitKey(n), e.Key, StringComparison.OrdinalIgnoreCase))?.Id;
+                }
             }
             if (jobs.HasFlag(CollectorJobs.Counters) && caps.HasFlag(ConnectorCapabilities.Counters))
                 counters = await s.GetCountersAsync(ct).ConfigureAwait(false);
@@ -163,7 +169,7 @@ public sealed class Satellites
                 e.LastPollAt = e.LastOkAt = started;
                 Set(e, UnitPollState.Ok, null);
             }
-            return new SatelliteData(e.Key, own, clients, counters, logs);
+            return new SatelliteData(e.Key, own, clients, counters, logs, mesh);
         }
         catch (RouterAuthenticationException ex)
         {
@@ -194,18 +200,26 @@ public sealed class Satellites
 
     /// <summary>
     /// Fills in signal and link rate that the main router doesn't report, from the satellite each client is connected to.
-    /// The main router stays in charge of who is online and where; satellites only add detail for their own clients.
+    /// The main router stays in charge of where its clients are; satellites only add detail for their own clients,
+    /// and add clients the main router left out (see below).
     /// </summary>
-    public static IReadOnlyList<ClientSample> Merge(IReadOnlyList<ClientSample> main, IEnumerable<SatelliteData> satellites)
+    /// <remarks>
+    /// On firmware 1.30 the main router can drop clients from its own list while they stay connected: once, after its
+    /// 5 GHz radio re-associated, every 5 GHz client of the main unit vanished from it for hours. The satellites' mesh
+    /// view kept listing them on the main unit, so a client a satellite lists on a known unit is kept online, on the
+    /// main router's id for that unit. Clients on units the main router doesn't know are ignored.
+    /// </remarks>
+    public static IReadOnlyList<ClientSample> Merge(IReadOnlyList<ClientSample> main, IReadOnlyList<MeshNode> mesh,
+        IEnumerable<SatelliteData> satellites)
     {
+        var sats = satellites.ToList();
         var detail = new Dictionary<string, ClientSample>(StringComparer.OrdinalIgnoreCase);
-        foreach (var sat in satellites)
+        foreach (var sat in sats)
             foreach (var c in sat.Clients ?? [])
                 // Only the satellite's own clients: it reports the others without signal, like the main router does.
                 if ((sat.OwnNodeId == null || c.NodeId == sat.OwnNodeId) && (c.Signal != null || c.PhyRateMbps != null))
                     detail.TryAdd(c.Mac, c);
-        if (detail.Count == 0) return main;
-        return main.Select(c => detail.TryGetValue(c.Mac, out var d) && (c.Signal == null || c.PhyRateMbps == null)
+        var result = detail.Count == 0 ? main.ToList() : main.Select(c => detail.TryGetValue(c.Mac, out var d) && (c.Signal == null || c.PhyRateMbps == null)
             ? c with
             {
                 Signal = c.Signal ?? d.Signal,
@@ -213,5 +227,28 @@ public sealed class Satellites
                 PhyRateMbps = c.PhyRateMbps ?? d.PhyRateMbps,
             }
             : c).ToList();
+
+        var listed = new HashSet<string>(main.Select(c => c.Mac), StringComparer.OrdinalIgnoreCase);
+        var mainIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var n in mesh) mainIds.TryAdd(AnoaDatabase.UnitKey(n), n.Id);
+        foreach (var sat in sats)
+        {
+            if (sat.Clients == null || sat.Mesh == null) continue;
+            var satKeys = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var n in sat.Mesh) satKeys.TryAdd(n.Id, AnoaDatabase.UnitKey(n));
+            foreach (var c in sat.Clients)
+            {
+                if (c.NodeId is not { } satId || !satKeys.TryGetValue(satId, out var unit) || !mainIds.TryGetValue(unit, out var nodeId)) continue;
+                if (!listed.Add(c.Mac)) continue;
+                result.Add(c with
+                {
+                    NodeId = nodeId,
+                    // A satellite keeps old addresses for clients of other units; better none than a wrong one.
+                    Address = satId == sat.OwnNodeId && c.Address is { } a && !a.Equals(System.Net.IPAddress.Any) ? a : null,
+                    Extra = [.. c.Extra, new NamedValue("listed_by", sat.Key)],
+                });
+            }
+        }
+        return result;
     }
 }

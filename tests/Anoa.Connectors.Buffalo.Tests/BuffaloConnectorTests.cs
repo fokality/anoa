@@ -308,4 +308,48 @@ public class BuffaloConnectorTests
         var logs = Internal.BuffaloMappers.MapLogs(data, TimeZoneInfo.FindSystemTimeZoneById("Asia/Tokyo"), null);
         Assert.Equal("AUTH", Assert.Single(logs).Category);
     }
+
+    [Theory]
+    [InlineData("00:00:00:00:00:00", true)]
+    [InlineData("00:00:00:12:34:56", true)] // listed once while the router boots
+    [InlineData("33:33:00:00:00:01", true)] // group address
+    [InlineData("02:11:22:33:44:55", false)] // private (randomized) address: a real phone
+    [InlineData("AA:BB:CC:00:00:01", false)]
+    public void Junk_client_addresses_are_recognised(string mac, bool junk) => Assert.Equal(junk, BuffaloMappers.IsJunkMac(mac));
+
+    [Fact]
+    public void Junk_clients_and_mesh_units_own_radios_are_not_clients()
+    {
+        static Dictionary<string, object?> Row(params (string K, object? V)[] kv) => kv.ToDictionary(x => x.K, x => x.V);
+        var data = new CgiData
+        {
+            Vars = new Dictionary<string, object?>
+            {
+                ["dump_topology"] = new Dictionary<string, object?>
+                {
+                    ["topology information"] = new List<object?>
+                    {
+                        Row(("id", "1"), ("parent_id", "0"), ("mac", "AA:BB:CC:00:10:00"), ("role", "1")),
+                        Row(("id", "2"), ("parent_id", "1"), ("mac", "AA:BB:CC:00:20:00"), ("role", "2")),
+                    },
+                },
+                ["dump_client"] = new Dictionary<string, object?>
+                {
+                    ["topology client"] = new List<object?>
+                    {
+                        Row(("mac", "02:11:22:33:44:55"), ("ip", "192.168.11.23"), ("dev_mac", "AA:BB:CC:00:10:00"), ("type", "wifi5"), ("rssi", "67")),
+                        Row(("mac", "AA:BB:CC:00:20:16"), ("ip", "0.0.0.0"), ("dev_mac", "AA:BB:CC:00:10:00"), ("type", "wifi5"), ("rssi", "0")),
+                        Row(("mac", "00:00:00:12:34:56"), ("ip", "0.0.0.0"), ("dev_mac", "AA:BB:CC:00:10:00"), ("type", "wifi2"), ("rssi", "0")),
+                        Row(("mac", "00:00:00:00:00:00"), ("ip", "0.0.0.0"), ("dev_mac", "AA:BB:CC:00:10:00"), ("type", "wifi5"), ("rssi", "0")),
+                    },
+                },
+            },
+            Cfg = [],
+            Errors = [],
+        };
+
+        var client = Assert.Single(BuffaloMappers.MapClients(data));
+        Assert.Equal("02:11:22:33:44:55", client.Mac);
+        Assert.Equal("1", client.NodeId);
+    }
 }

@@ -90,6 +90,25 @@ public sealed class SatelliteTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_client_the_main_router_drops_stays_online_while_a_satellite_still_lists_it()
+    {
+        _logins.Map[SatMac] = new UnitLogin("admin", "pw");
+        // Seen on fw 1.30: the main router's list loses its own 5 GHz clients, while the satellite still lists them on it.
+        _sat.Clients = [.. _sat.Clients,
+            FakeConnector.Client("AA:BB:CC:00:00:03", "pixel", Band.Ghz5, null, node: "2"),
+            FakeConnector.Client("AA:BB:CC:00:00:04", "ghost", Band.Ghz5, null, node: "9")]; // on a unit nobody knows
+        await TwoPolls();
+
+        var clients = _db.ClientsInPoll(_db.LatestClientPoll()!.Value.Id).ToDictionary(c => c.Mac);
+        Assert.Equal(3, clients.Count);
+        var pixel = clients["AA:BB:CC:00:00:03"];
+        Assert.Equal("1", pixel.NodeId); // the main router's id for itself
+        Assert.Null(pixel.Address); // the satellite's address for another unit's client may be stale
+        Assert.Null(pixel.Signal);
+        Assert.False(clients.ContainsKey("AA:BB:CC:00:00:04"));
+    }
+
+    [Fact]
     public async Task Satellite_logs_and_counters_are_stored_under_its_mac()
     {
         _logins.Map[SatMac] = new UnitLogin("admin", "pw");

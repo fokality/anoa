@@ -127,7 +127,7 @@ internal static partial class BuffaloMappers
         foreach (var c in raw.OrderBy(c => IsWifi(S(c.GetValueOrDefault("type"))) ? 0 : 1))
         {
             var mac = NormalizeMac(S(c.GetValueOrDefault("mac")));
-            if (mac == null || !seen.Add(mac)) continue;
+            if (mac == null || IsJunkMac(mac) || IsMeshUnit(mac, nodes) || !seen.Add(mac)) continue;
             var type = S(c.GetValueOrDefault("type"));
             var dev = devList.FirstOrDefault(d => Eq(d.Mac, mac) || Eq(d.Mac2, mac));
             var name = Blank(S(c.GetValueOrDefault("name"))) ?? dev.Name;
@@ -271,6 +271,20 @@ internal static partial class BuffaloMappers
         if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b) || a.Length < 16 || b.Length < 16) return false;
         return string.Equals(a[2..16], b[2..16], StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>
+    /// Addresses no real client has, which the router lists anyway: all zeros, 00:00:00:12:34:56-style rows while it
+    /// boots, and group addresses (the low bit of the first byte set), such as 33:33:00:00:00:01.
+    /// </summary>
+    internal static bool IsJunkMac(string mac) =>
+        mac.StartsWith("00:00:00:", StringComparison.Ordinal) || (Convert.ToByte(mac[..2], 16) & 1) == 1;
+
+    /// <summary>
+    /// A mesh unit's own radio, listed as a client of another unit while it connects (its backhaul): same first five
+    /// bytes as the unit's MAC, e.g. AA:BB:CC:00:20:16 for the unit AA:BB:CC:00:20:00.
+    /// </summary>
+    private static bool IsMeshUnit(string mac, IEnumerable<(string? Id, string? Mac)> nodes) =>
+        nodes.Any(n => NormalizeMac(n.Mac) is { } unit && string.Equals(unit[..15], mac[..15], StringComparison.OrdinalIgnoreCase));
 
     private static bool Eq(string? a, string? b) =>
         !string.IsNullOrEmpty(a) && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
