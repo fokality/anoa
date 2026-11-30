@@ -16,11 +16,12 @@ public sealed partial class AnoaDatabase
         return r.Read() && !r.IsDBNull(0) ? (r.GetInt64(0), FromMs(r.GetInt64(1))) : null;
     }
 
+    /// <summary>The clients in one poll. A name or address the poll left out comes from the device table.</summary>
     public IReadOnlyList<StoredClient> ClientsInPoll(long pollId)
     {
         using var c = Open();
         using var cmd = Cmd(c, """
-            SELECT s.ts, s.mac, s.name, s.address, s.band, s.signal, s.phy_rate, s.node_id, s.extra,
+            SELECT s.ts, s.mac, COALESCE(s.name, d.name), COALESCE(s.address, d.address), s.band, s.signal, s.phy_rate, s.node_id, s.extra,
                    d.first_seen, d.last_seen, d.nickname
             FROM client_sample s JOIN device d ON d.mac = s.mac
             WHERE s.poll_id = $p
