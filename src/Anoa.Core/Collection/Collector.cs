@@ -275,11 +275,14 @@ public sealed class Collector : IAsyncDisposable
                     _db.SaveSnapshot("status", at, await s.GetStatusAsync(ct).ConfigureAwait(false));
                 break;
             case CollectorJobs.Clients:
+            {
+                IReadOnlyList<MeshNode> mesh = caps.HasFlag(ConnectorCapabilities.MeshNodes) ? await s.GetMeshNodesAsync(ct).ConfigureAwait(false) : [];
                 if (caps.HasFlag(ConnectorCapabilities.Clients))
-                    _db.SaveClients(pollId, at, Satellites.Merge(await s.GetClientsAsync(ct).ConfigureAwait(false), satellites));
+                    _db.SaveClients(pollId, at, Satellites.Merge(await s.GetClientsAsync(ct).ConfigureAwait(false), mesh, satellites));
                 if (caps.HasFlag(ConnectorCapabilities.MeshNodes))
-                    _db.SaveMeshNodes(pollId, at, await s.GetMeshNodesAsync(ct).ConfigureAwait(false));
+                    _db.SaveMeshNodes(pollId, at, mesh);
                 break;
+            }
             case CollectorJobs.Counters:
                 if (caps.HasFlag(ConnectorCapabilities.Counters))
                     _db.SaveCounters(pollId, at, await s.GetCountersAsync(ct).ConfigureAwait(false));
