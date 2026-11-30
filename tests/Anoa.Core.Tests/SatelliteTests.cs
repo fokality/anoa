@@ -109,6 +109,21 @@ public sealed class SatelliteTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_client_listed_only_by_a_satellite_keeps_the_name_and_address_it_had()
+    {
+        _logins.Map[SatMac] = new UnitLogin("admin", "pw");
+        await TwoPolls(); // the main router still lists the phone, with its name and address
+        _main.Clients = [_main.Clients[0]];
+        _sat.Clients = [_sat.Clients[0], FakeConnector.Client("AA:BB:CC:00:00:02", null, Band.Ghz5, null, node: "2")];
+        _time.Advance(TimeSpan.FromMinutes(15));
+        await _collector.RunDueAsync();
+
+        var phone = _db.ClientsInPoll(_db.LatestClientPoll()!.Value.Id).Single(c => c.Mac == "AA:BB:CC:00:00:02");
+        Assert.Equal("phone", phone.Name);
+        Assert.Equal("192.168.11.10", phone.Address);
+    }
+
+    [Fact]
     public async Task Satellite_logs_and_counters_are_stored_under_its_mac()
     {
         _logins.Map[SatMac] = new UnitLogin("admin", "pw");

@@ -45,7 +45,7 @@ public sealed partial class AnoaDatabase
         using var c = Open();
         // SQLite returns the other columns from the row that holds MAX(ts).
         using var cmd = Cmd(c, """
-            SELECT MAX(s.ts), s.mac, s.name, s.address, s.band, s.signal, s.phy_rate, s.node_id, s.extra,
+            SELECT MAX(s.ts), s.mac, COALESCE(s.name, d.name), COALESCE(s.address, d.address), s.band, s.signal, s.phy_rate, s.node_id, s.extra,
                    d.first_seen, d.last_seen, d.nickname
             FROM client_sample s JOIN device d ON d.mac = s.mac
             WHERE s.ts >= $f GROUP BY s.mac ORDER BY 1 DESC
